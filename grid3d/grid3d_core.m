@@ -93,22 +93,24 @@ function base = grid3d_core(gray_in, params, dbg_path)
     test_3 = imfilter(test_1, kz, "same", "symmetric");
     % plot(test_3, 'green')
 
-    % slice accelerated (with bug)
-    % sx = nx + 1; sy = ny + 1; sz = nz + 1;
-    % base = zeros(h, w);
-    % grid_sum = squeeze(grid(:,:,:,1)); % [ny+1, nx+1, nz+1]
-    % grid_cnt = squeeze(grid(:,:,:,2));
-    % % query coordinates (Yq, Xq, Zq) in grid index space
-    % [Xq, Yq] = meshgrid( (0:(w-1)) / max(w-1,1) * nx, (0:(h-1)) / max(h-1,1) * ny );
-    % Zq = gray_in * nz;
-    % % interpn expects coords in same order as data: Y(1:sy), X(1:sx), Z(1:sz)
-    % Vsum = interpn(1:sy, 1:sx, 1:sz, grid_sum, Yq, Xq, Zq, 'linear', 0);
-    % Vcnt = interpn(1:sy, 1:sx, 1:sz, grid_cnt, Yq, Xq, Zq, 'linear', 0);
-    % base = gray_in; % default
-    % mask = Vcnt > 0;
-    % base(mask) = Vsum(mask) ./ Vcnt(mask);
+    % slice accelerated (vectorised trilinear interpolation)
+    % grid sample i is at normalised coord (i-1)/n, while interpn works in
+    % 1-based index space [1, n+1], so the query coords need a +1 offset.
+    sx = nx + 1; sy = ny + 1; sz = nz + 1;
+    grid_sum = squeeze(grid(:,:,:,1)); % [ny+1, nx+1, nz+1]
+    grid_cnt = squeeze(grid(:,:,:,2));
+    % query coordinates (Yq, Xq, Zq) in grid index space
+    [Xq, Yq] = meshgrid( (0:(w-1)) / max(w-1,1) * nx + 1, (0:(h-1)) / max(h-1,1) * ny + 1 );
+    Zq = gray_in * nz + 1;
+    % interpn expects coords in same order as data: Y(1:sy), X(1:sx), Z(1:sz)
+    Vsum = interpn(1:sy, 1:sx, 1:sz, grid_sum, Yq, Xq, Zq, 'linear', 0);
+    Vcnt = interpn(1:sy, 1:sx, 1:sz, grid_cnt, Yq, Xq, Zq, 'linear', 0);
+    base = gray_in; % default
+    mask = Vcnt > 0;
+    base(mask) = Vsum(mask) ./ Vcnt(mask);
 
-    % slice no acceleration
+    %{
+    % slice no acceleration (reference implementation, superseded above)
     base = zeros(h, w);
     sx = nx + 1;
     sy = ny + 1;
@@ -153,6 +155,7 @@ function base = grid3d_core(gray_in, params, dbg_path)
             end
         end
     end
+    %}
 
     base = clip(base, 0, 1);
     % figshow(base, []);
