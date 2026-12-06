@@ -8,6 +8,7 @@ NOTE：
 > **MATLAB is _old-school, manual_ programming** — every pixel **hand-tuned** by hand.
 >
 > The **Python** version is a **AI machine** translation**.
+> 
 > matlab为古法编程，精细调参。python版本为AI翻译
 
 ## Usage
