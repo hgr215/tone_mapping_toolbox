@@ -4,6 +4,11 @@
 
 This repository is an integrated toolbox and platform for commonly used tone mapping algorithms in engineering applications. The platform provides a unified interface for generating global tone mapping curves, color protection logic, standardized input/output, and includes several standard tone mapping operators. All operators follow a standardized function interface, making it easy to switch between different algorithms and extend the toolbox.
 
+NOTE：
+> **MATLAB is _old-school, manual_ programming** — every pixel **hand-tuned** by hand.
+>
+> The **Python** version is a **machine translation**.
+
 ## Usage
 
 1. **Clone the repository:**
